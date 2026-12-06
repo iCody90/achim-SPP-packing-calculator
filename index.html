@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Packing Rate Calculator</title>
+<title>Achim SPP Packing Rate Calculator</title>
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#1b2438;--mut:#667089;--line:#dde2ee;--acc:#2f5bea;--ok:#1a9d5b;--bad:#d64045;--warn:#e89b1c;--soft:#eaf0ff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -12,8 +12,13 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.4}
 .wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mut);margin:0 0 14px;font-size:14px}
 h2{font-size:15px;margin:0 0 10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--card);color:var(--mut);padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff}
+.shift{display:flex;width:100%;margin-bottom:6px}.shift button{flex:1;padding:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .hero{text-align:center;border-top:5px solid var(--c,var(--acc))}
 .big{font-size:56px;font-weight:800;line-height:1;color:var(--c)}.unit{color:var(--mut);font-size:13px;margin-top:2px}
@@ -24,7 +29,7 @@ h2{font-size:15px;margin:0 0 10px}
 .tl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin:0 4px}
 .diff{font-size:14px;margin-top:8px;color:var(--mut)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}.row label{font-size:14px;flex:1}
+.row.f{border-top:0}.row label{font-size:14px;flex:1}
 .stp{display:flex;align-items:center;gap:4px}
 .stp button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--acc);font-size:20px;font-weight:700;cursor:pointer;padding:0}
 .stp button:active{transform:scale(.93)}
@@ -36,107 +41,172 @@ h2{font-size:15px;margin:0 0 10px}
 .chip.out{background:var(--mut)}
 .ctrls{display:flex;gap:14px;flex-wrap:wrap}
 .ctrls div{display:flex;flex-direction:column;gap:3px}.ctrls span{font-size:11px;color:var(--mut)}
+.hint{font-size:12px;color:var(--mut);margin-top:8px}
+.auto{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px;cursor:pointer}
+.ti{border:0;background:var(--soft);color:var(--acc);border-radius:99px;width:22px;height:22px;font-weight:700;cursor:pointer;margin-left:6px}
 .lost{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mut)}
 .lb{flex:1;height:8px;background:var(--soft);border-radius:9px;overflow:hidden}
 .lb i{display:block;height:100%;background:var(--bad);border-radius:9px;transition:width .25s}
-.lost b{color:var(--ink);min-width:78px;text-align:right}
+.lost b{color:var(--ink);min-width:84px;text-align:right}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:var(--soft);border-radius:12px;padding:12px}.stat b{display:block;font-size:24px}.stat span{font-size:12px;color:var(--mut)}
 input[type=range]{width:100%;accent-color:var(--acc)}
 .what{margin-top:14px;font-size:14px}.what p{margin:6px 0 0;color:var(--mut);font-size:13px}
 .btn{width:100%;margin-top:6px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer}
 .foot{font-size:11px;color:var(--mut);text-align:center;margin-top:10px}
+.gh{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;padding:8px 10px;background:var(--soft);border-radius:10px;font-size:13px}
+.gh span{font-weight:700;color:var(--bad)}.grp+.grp{margin-top:16px}.gh+.ev{border-top:0;padding-top:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>📦 Packing Rate Calculator</h1>
-<p class="sub">Tap + / − (or type a number) and watch your hourly rate move. Example numbers are placeholders – enter your own.</p>
+<div class="top"><div><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
+<div class="seg" id="lang"><button data-l="0">EN</button><button data-l="1">DE</button></div></div>
 
 <section class="card hero" id="hero">
- <div class="big" id="rate">0</div><div class="unit">packets per hour</div>
+ <div class="big" id="rate">0</div><div class="unit" id="unit"></div>
  <div class="pill" id="status"></div>
  <div class="track"><div class="fill" id="fill"></div><div class="tgt" id="tgt"></div></div>
  <div class="tl"><span>0</span><span id="maxl"></span></div>
  <div class="diff" id="diff"></div>
 </section>
 
-<section class="card"><h2>Your settings</h2><div id="settings"></div></section>
-<section class="card"><h2>What slows you down (per shift)</h2><p class="sub" style="margin:-4px 0 8px;font-size:12px">Idle time only counts against you if you stay logged in. Time scanned out (roll, label or packing slip changes, bathroom) stops the clock, so leave it out.</p><div id="events"></div></section>
+<section class="card"><h2 id="h2a"></h2><div class="seg shift" id="shift"><button data-h="8"></button><button data-h="4"></button></div><div id="settings"></div></section>
+<section class="card"><h2 id="h2b"></h2><p class="sub" id="idlenote" style="margin:-4px 0 8px;font-size:12px"></p><div id="events"></div></section>
 
-<section class="card"><h2>Where the lost rate goes</h2>
- <div class="grid">
-  <div class="stat"><b id="lc">0</b><span>packets/hr lost to things <u>you</u> can control</span></div>
-  <div class="stat"><b id="lo">0</b><span>packets/hr lost to things outside your control</span></div>
- </div>
- <div class="what"><b>What if I cut my controllable events by <span id="cutv">0</span>%?</b>
+<section class="card"><h2 id="h2c"></h2>
+ <div class="what"><b id="whatq"></b>
   <input type="range" id="cut" min="0" max="100" step="5" value="0">
   <p id="whatp"></p></div>
 </section>
-<button class="btn" id="reset">Reset to example numbers</button>
-<div class="foot">Rate = (shift time − time lost to events) ÷ seconds per packet ÷ hours.</div>
+<button class="btn" id="reset"></button>
+<div class="foot" id="foot"></div>
 </div>
 
 <script>
-const DEF=()=>({hours:8,base:5,target:600,cut:0,ev:[
-{n:"Oversized packet clear",t:"Operator-caused error",c:15,s:45,ctl:true},
-{n:"Other known operator error",t:"Operator-caused error",c:10,s:30,ctl:true},
-{n:"Unknown machine error",t:"Unknown error",c:12,s:40,ctl:false},
-{n:"Kick-out conveyor jam",t:"Jam",c:5,s:60,ctl:true},
-{n:"Main conveyor jam",t:"Jam",c:4,s:90,ctl:false},
-{n:"Feed-out conveyor jam",t:"Jam",c:3,s:90,ctl:false},
-{n:"Tote changeover",t:"Changeover",c:20,s:25,ctl:true},
-{n:"Idle minutes (clocked in, not packing)",t:"Idle – your rate is still being tracked",c:10,s:60,ctl:true,idle:true}]});
-let S=DEF();
+const U={
+title:["Achim SPP Packing Rate Calculator","Achim SPP Packraten-Rechner"],
+sub:["Tap + / − (or type a number) and watch your hourly rate move. Example numbers are placeholders – enter your own.","Tippe auf + / − (oder gib eine Zahl ein) und sieh, wie sich deine Stundenrate verändert. Die Beispielwerte sind nur Platzhalter – trag deine eigenen ein."],
+unit:["packets per hour","Pakete pro Stunde"],on:["On target","Ziel erreicht"],below:["Below target","Unter dem Ziel"],
+vs:["vs target of","gegenüber dem Ziel von"],best:["best possible with zero events","Maximum ohne Störungen"],bestc:["(best case)","(Bestfall)"],
+h2a:["Your settings","Deine Einstellungen"],full:["Full shift (8 h)","Ganze Schicht (8 Std.)"],half:["Half shift (4 h)","Halbe Schicht (4 Std.)"],
+hours:["Working hours per shift","Arbeitsstunden pro Schicht"],base:["Seconds to pack one packet (no errors)","Sekunden pro Paket (ohne Störungen)"],target:["Target packets per hour","Zielrate (Pakete pro Stunde)"],
+h2b:["What slows you down (per shift)","Was dich ausbremst (pro Schicht)"],
+idlenote:["Idle time only counts against you if you stay logged in. Time scanned out (roll, label or packing slip changes, bathroom) stops the clock, so leave it out.","Leerlauf zählt nur, wenn du eingeloggt bleibst. Zeit, in der du ausgeloggt bist (Rollen-, Etiketten- oder Lieferscheinwechsel, Toilette), stoppt die Uhr – die trägst du hier also nicht ein."],
+times:["Times per shift","Anzahl pro Schicht"],secs:["Seconds to clear each","Sekunden pro Behebung"],mins:["Idle minutes per shift","Leerlaufminuten pro Schicht"],
+costs:["Costs you","Kostet dich"],hr:["/hr","/Std."],ctl:["You can control","Von dir beeinflussbar"],outc:["Outside your control","Nicht beeinflussbar"],
+auto:["Estimate totes from my rate","Totes aus meiner Rate schätzen"],
+toteHint:["Total totes across a full shift are approximately half of your hourly rate, and a quarter across half a shift.","Die Anzahl der Totes pro ganzer Schicht entspricht ungefähr der Hälfte deiner Stundenrate, bei einer halben Schicht etwa einem Viertel."],
+h2c:["What could you win back?","Was könntest du zurückgewinnen?"],gctl:["You can control","Von dir beeinflussbar"],gout:["Outside your control","Nicht beeinflussbar"],empty:["Nothing here – tap the tag on an event to move it.","Nichts hier – tippe bei einem Ereignis auf die Kennzeichnung, um es hierher zu verschieben."],
+lcl:["packets/hr lost to things you can control","Pakete/Std. verloren durch Dinge, die du beeinflussen kannst"],lol:["packets/hr lost to things outside your control","Pakete/Std. verloren durch Dinge, die du nicht beeinflussen kannst"],
+whatq:["What if I cut my controllable events by","Was wäre, wenn ich meine beeinflussbaren Ereignisse reduziere um"],
+slide:["Slide to see how much rate you could win back.","Schieb den Regler, um zu sehen, wie viel Rate du zurückgewinnen könntest."],
+reset:["Reset to example numbers","Auf Beispielwerte zurücksetzen"],
+foot:["Rate = (shift time − time lost to events) ÷ seconds per packet ÷ hours.","Rate = (Schichtzeit − Zeit für Ereignisse) ÷ Sekunden pro Paket ÷ Stunden."]};
+const DEF=()=>({lang:S&&S.lang!=null?S.lang:(navigator.language||"").toLowerCase().startsWith("de")?1:0,hours:8,base:5,target:600,cut:0,auto:false,ev:[
+{n:["Oversized packet clear","Übergroßes Paket entfernen"],t:["Operator-caused error","Fehler durch Bediener"],c:15,s:45,ctl:true},
+{n:["Other known operator error","Sonstiger bekannter Bedienfehler"],t:["Operator-caused error","Fehler durch Bediener"],c:10,s:30,ctl:true},
+{n:["Unknown machine error","Unbekannter Maschinenfehler"],t:["Unknown error","Unbekannter Fehler"],c:12,s:40,ctl:false},
+{n:["Kick-out conveyor jam","Stau am Ausschleusband"],t:["Jam","Stau"],c:5,s:60,ctl:true},
+{n:["Main conveyor jam","Stau am Hauptband"],t:["Jam","Stau"],c:4,s:90,ctl:false},
+{n:["Feed-out conveyor jam","Stau am Abführband"],t:["Jam","Stau"],c:3,s:90,ctl:false},
+{n:["Tote changeover","Tote-Wechsel"],t:["Changeover","Wechsel"],c:300,s:5,ctl:true,tote:true},
+{n:["Idle minutes (clocked in, not packing)","Leerlauf (eingeloggt, nicht am Packen)"],t:["Idle – your rate is still being tracked","Leerlauf – deine Rate läuft weiter"],c:10,s:60,ctl:true,idle:true}]});
+// Optional one-line tips: add {en,de} as e.tip on any event, e.g. S.ev[0].tip=["text","Text"]
+let S=null;S=DEF();
+const KEY="achimspp.v1",TOTE=6;
+try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r){
+ ["lang","hours","base","target","cut"].forEach(k=>{if(typeof r[k]==="number")S[k]=r[k]});
+ if(typeof r.auto==="boolean")S.auto=r.auto;
+ if(Array.isArray(r.ev))r.ev.forEach((x,i)=>{if(S.ev[i]&&Array.isArray(x)){S.ev[i].c=+x[0]||0;S.ev[i].s=+x[1]||0;S.ev[i].ctl=!!x[2]}})}}catch(e){}
 const $=id=>document.getElementById(id);
+const u=k=>U[k][S.lang];
 const get=(i,f)=>i<0?S[f]:S.ev[i][f];
-const stp=(i,f,step)=>`<div class="stp"><button data-i="${i}" data-f="${f}" data-d="${-step}" aria-label="minus">−</button><input type="number" inputmode="decimal" min="0" id="i_${i}_${f}" data-i="${i}" data-f="${f}"><button data-i="${i}" data-f="${f}" data-d="${step}" aria-label="plus">+</button></div>`;
-$("settings").innerHTML=
- [["Working hours per shift","hours",0.5],["Seconds to pack one packet (no errors)","base",0.5],["Target packets per hour","target",10]]
- .map(([l,f,s])=>`<div class="row"><label>${l}</label>${stp(-1,f,s)}</div>`).join("");
-$("events").innerHTML=S.ev.map((e,i)=>`<div class="ev"><div class="evh"><div><div class="evn">${e.n}</div><div class="typ">${e.t}</div></div><button class="chip" id="chip${i}" data-t="${i}"></button></div>
-<div class="ctrls">${e.idle?`<div><span>Idle minutes per shift</span>${stp(i,"c",1)}</div>`:`<div><span>Times per shift</span>${stp(i,"c",1)}</div><div><span>Seconds to clear each</span>${stp(i,"s",5)}</div>`}</div>
-<div class="lost"><span>Costs you</span><div class="lb"><i id="lb${i}"></i></div><b id="lv${i}"></b></div></div>`).join("");
+const stp=(i,f,step)=>`<div class="stp"><button data-i="${i}" data-f="${f}" data-d="${-step}" aria-label="−">−</button><input type="number" inputmode="decimal" min="0" id="i_${i}_${f}" data-i="${i}" data-f="${f}"><button data-i="${i}" data-f="${f}" data-d="${step}" aria-label="+">+</button></div>`;
+const nf=(n,d=1)=>n.toLocaleString(S.lang?"de-DE":"en",{maximumFractionDigits:d,minimumFractionDigits:d});
 
-function sync(){
- const f1=n=>n.toLocaleString("en",{maximumFractionDigits:1,minimumFractionDigits:1});
- document.querySelectorAll("input[type=number]").forEach(el=>{if(document.activeElement!==el)el.value=get(+el.dataset.i,el.dataset.f)});
- const ok=S.hours>0&&S.base>0, ideal=ok?3600/S.base:0;
+function build(){
+ document.documentElement.lang=S.lang?"de":"en";document.title=u("title");
+ $("h1").textContent=u("title");$("sub").textContent=u("sub");$("unit").textContent=u("unit");
+ $("h2a").textContent=u("h2a");$("h2b").textContent=u("h2b");$("h2c").textContent=u("h2c");$("idlenote").textContent=u("idlenote");
+ $("whatq").innerHTML=u("whatq")+' <span id="cutv"></span> %?';
+ $("reset").textContent=u("reset");$("foot").textContent=u("foot");
+ $("shift").children[0].textContent=u("full");$("shift").children[1].textContent=u("half");
+ [...$("lang").children].forEach(b=>b.classList.toggle("on",+b.dataset.l===S.lang));
+ $("settings").innerHTML=[["hours",0.5],["base",0.5],["target",10]].map(([f,s],k)=>`<div class="row${k?"":" f"}"><label>${u(f)}</label>${stp(-1,f,s)}</div>`).join("");
+ window.rowHtml=(e,i)=>`<div class="ev"><div class="evh"><div><div class="evn">${e.n[S.lang]}${e.tip?`<button class="ti" data-tip="${i}">i</button>`:""}</div><div class="typ">${e.t[S.lang]}</div></div><button class="chip" id="chip${i}" data-t="${i}"></button></div>
+${e.tip?`<div class="hint" id="tip${i}" hidden>${e.tip[S.lang]}</div>`:""}
+<div class="ctrls">${e.idle?`<div><span>${u("mins")}</span>${stp(i,"c",1)}</div>`:`<div><span>${u("times")}</span>${stp(i,"c",e.tote?10:1)}</div><div><span>${u("secs")}</span>${stp(i,"s",e.tote?1:5)}</div>`}</div>
+${e.tote?`<label class="auto"><input type="checkbox" id="auto"> ${u("auto")}</label><div class="hint">${u("toteHint")}</div>`:""}
+<div class="lost"><span>${u("costs")}</span><div class="lb"><i id="lb${i}"></i></div><b id="lv${i}"></b></div></div>`;buildEvents();
+ $("cut").value=S.cut;
+ sync();
+}
+
+function buildEvents(){
+ const sec=yes=>{const idx=S.ev.map((e,i)=>i).filter(i=>S.ev[i].ctl===yes);
+  return `<div class="grp"><div class="gh"><b>${u(yes?"gctl":"gout")}</b><span id="${yes?"subc":"subo"}"></span></div>${idx.length?idx.map(i=>rowHtml(S.ev[i],i)).join(""):`<p class="hint">${u("empty")}</p>`}</div>`};
+ $("events").innerHTML=sec(true)+sec(false);
+}
+function rateNow(){
+ const ok=S.hours>0&&S.base>0,ideal=ok?3600/S.base:0;
  const lost=S.ev.map(e=>ok?e.c*e.s/S.base/S.hours:0);
- const tot=lost.reduce((a,b)=>a+b,0), rate=Math.max(0,ideal-tot);
- const ctl=lost.reduce((a,l,i)=>a+(S.ev[i].ctl?l:0),0), out=tot-ctl;
- const hit=rate>=S.target, near=rate>=S.target*0.9;
+ const tot=lost.reduce((a,b)=>a+b,0);
+ return{ok,ideal,lost,tot,rate:Math.max(0,ideal-tot)};
+}
+function sync(){
+ if(S.auto){for(let k=0;k<20;k++){S.ev[TOTE].c=Math.round(rateNow().rate*S.hours/16)}}
+ document.querySelectorAll("input[type=number]").forEach(el=>{if(document.activeElement!==el)el.value=get(+el.dataset.i,el.dataset.f)});
+ $("auto").checked=S.auto;
+ [...$("shift").children].forEach(b=>b.classList.toggle("on",S.hours===+b.dataset.h));
+ const {ideal,lost,tot,rate}=rateNow();
+ const ctl=lost.reduce((a,l,i)=>a+(S.ev[i].ctl?l:0),0),out=tot-ctl;
+ const hit=rate>=S.target,near=rate>=S.target*0.9;
  $("hero").style.setProperty("--c",hit?"var(--ok)":near?"var(--warn)":"var(--bad)");
  $("rate").textContent=Math.round(rate);
- $("status").textContent=hit?"On target":"Below target";
+ $("status").textContent=hit?u("on"):u("below");
  const mx=Math.max(ideal,S.target,1);
  $("fill").style.width=(rate/mx*100)+"%";$("tgt").style.left=`calc(${S.target/mx*100}% - 1px)`;
- $("maxl").textContent=Math.round(mx)+" (best case)";
+ $("maxl").textContent=Math.round(mx)+" "+u("bestc");
  const d=rate-S.target;
- $("diff").textContent=`${d>=0?"+":""}${f1(d)} vs target of ${S.target} · best possible with zero events: ${Math.round(ideal)}`;
- const mxl=Math.max(...lost,0.0001);
+ $("diff").textContent=`${d>=0?"+":"−"}${nf(Math.abs(d))} ${u("vs")} ${S.target} · ${u("best")}: ${Math.round(ideal)}`;
+ const mxl=Math.max(tot,0.0001);
  S.ev.forEach((e,i)=>{
-  $("lv"+i).textContent=f1(lost[i])+" /hr";$("lb"+i).style.width=(lost[i]/mxl*100)+"%";
-  const c=$("chip"+i);c.textContent=e.ctl?"You can control":"Outside your control";c.className="chip"+(e.ctl?"":" out");});
- $("lc").textContent=f1(ctl);$("lo").textContent=f1(out);
- const k=S.cut/100,gain=ctl*k;
+  $("lv"+i).textContent=nf(lost[i])+" "+u("hr");$("lb"+i).style.width=(lost[i]/mxl*100)+"%";
+  const c=$("chip"+i);c.textContent=e.ctl?u("ctl"):u("outc");c.className="chip"+(e.ctl?"":" out");});
+ $("subc").textContent=nf(ctl)+" "+u("hr");$("subo").textContent=nf(out)+" "+u("hr");
+ const gain=ctl*S.cut/100;
  $("cutv").textContent=S.cut;
- $("whatp").textContent=S.cut? `That wins back about ${f1(gain)} packets/hr → ${Math.round(rate+gain)} packets/hr (${rate+gain>=S.target?"on":"below"} target).`:"Slide to see how much rate you could win back.";
+ $("whatp").textContent=S.cut?(S.lang?`Damit gewinnst du etwa ${nf(gain)} Pakete/Std. zurück → ${Math.round(rate+gain)} Pakete/Std. (${rate+gain>=S.target?"im Ziel":"unter dem Ziel"}).`:`That wins back about ${nf(gain)} packets/hr → ${Math.round(rate+gain)} packets/hr (${rate+gain>=S.target?"on":"below"} target).`):u("slide");
+ try{localStorage.setItem(KEY,JSON.stringify({lang:S.lang,hours:S.hours,base:S.base,target:S.target,cut:S.cut,auto:S.auto,ev:S.ev.map(e=>[e.c,e.s,e.ctl])}))}catch(e){}
+}
+function setv(i,f,v){
+ v=Math.max(0,Math.round(v*10)/10);
+ if(i<0)S[f]=v;else{S.ev[i][f]=v;if(i===TOTE&&f==="c")S.auto=false}
+ sync();
 }
 document.addEventListener("click",e=>{
- const b=e.target.closest("button[data-f]");
- if(b){const i=+b.dataset.i,f=b.dataset.f,v=Math.max(0,Math.round((get(i,f)+ +b.dataset.d)*10)/10);
-  if(i<0)S[f]=v;else S.ev[i][f]=v;sync();return}
- const t=e.target.closest("button[data-t]");
- if(t){S.ev[+t.dataset.t].ctl=!S.ev[+t.dataset.t].ctl;sync()}
+ let b=e.target.closest("button[data-f]");
+ if(b){const i=+b.dataset.i,f=b.dataset.f;setv(i,f,get(i,f)+ +b.dataset.d);return}
+ b=e.target.closest("button[data-t]");
+ if(b){S.ev[+b.dataset.t].ctl=!S.ev[+b.dataset.t].ctl;buildEvents();sync();return}
+ b=e.target.closest("button[data-tip]");
+ if(b){const h=$("tip"+b.dataset.tip);h.hidden=!h.hidden;return}
+ b=e.target.closest("#lang button");
+ if(b){S.lang=+b.dataset.l;build();return}
+ b=e.target.closest("#shift button");
+ if(b){const nh=+b.dataset.h,k=nh/S.hours;
+  if(k!==1&&S.hours>0){S.ev.forEach(x=>{x.c=Math.round(x.c*k)})}
+  S.hours=nh;sync()}
 });
 document.addEventListener("input",e=>{
  const el=e.target;
  if(el.id==="cut"){S.cut=+el.value;sync();return}
- if(el.dataset&&el.dataset.f){const i=+el.dataset.i,v=Math.max(0,+el.value||0);if(i<0)S[el.dataset.f]=v;else S.ev[i][el.dataset.f]=v;sync()}
+ if(el.id==="auto"){S.auto=el.checked;sync();return}
+ if(el.dataset&&el.dataset.f){setv(+el.dataset.i,el.dataset.f,+el.value||0)}
 });
-$("reset").onclick=()=>{S=DEF();$("cut").value=0;sync()};
-sync();
+$("reset").onclick=()=>{S=DEF();build()};
+build();
 </script>
 </body>
 </html>
