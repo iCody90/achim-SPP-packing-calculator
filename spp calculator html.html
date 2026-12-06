@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Packing Rate Calculator</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1b2438;--mut:#667089;--line:#dde2ee;--acc:#2f5bea;--ok:#1a9d5b;--bad:#d64045;--warn:#e89b1c;--soft:#eaf0ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#192034;--ink:#eaeef8;--mut:#98a2bd;--line:#2a3350;--acc:#6f93ff;--ok:#3ccf86;--bad:#ff6b70;--warn:#f5b546;--soft:#222c4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#192034;--ink:#eaeef8;--mut:#98a2bd;--line:#2a3350;--acc:#6f93ff;--ok:#3ccf86;--bad:#ff6b70;--warn:#f5b546;--soft:#222c4a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.4}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mut);margin:0 0 14px;font-size:14px}
+h2{font-size:15px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.hero{text-align:center;border-top:5px solid var(--c,var(--acc))}
+.big{font-size:56px;font-weight:800;line-height:1;color:var(--c)}.unit{color:var(--mut);font-size:13px;margin-top:2px}
+.pill{display:inline-block;margin:10px 0;padding:4px 14px;border-radius:99px;font-weight:700;font-size:13px;color:#fff;background:var(--c)}
+.track{position:relative;height:16px;background:var(--soft);border-radius:99px;margin:8px 4px 4px}
+.fill{height:100%;border-radius:99px;background:var(--c);transition:width .25s}
+.tgt{position:absolute;top:-5px;width:3px;height:26px;background:var(--ink);border-radius:2px;transition:left .25s}
+.tl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin:0 4px}
+.diff{font-size:14px;margin-top:8px;color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}.row label{font-size:14px;flex:1}
+.stp{display:flex;align-items:center;gap:4px}
+.stp button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--acc);font-size:20px;font-weight:700;cursor:pointer;padding:0}
+.stp button:active{transform:scale(.93)}
+.stp input{width:58px;height:34px;text-align:center;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;font-family:inherit}
+.ev{padding:12px 0;border-top:1px solid var(--line)}.ev:first-child{border-top:0;padding-top:0}
+.evh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.evn{font-weight:700;font-size:14px}.typ{font-size:11px;color:var(--mut)}
+.chip{border:0;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;color:#fff;background:var(--ok)}
+.chip.out{background:var(--mut)}
+.ctrls{display:flex;gap:14px;flex-wrap:wrap}
+.ctrls div{display:flex;flex-direction:column;gap:3px}.ctrls span{font-size:11px;color:var(--mut)}
+.lost{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mut)}
+.lb{flex:1;height:8px;background:var(--soft);border-radius:9px;overflow:hidden}
+.lb i{display:block;height:100%;background:var(--bad);border-radius:9px;transition:width .25s}
+.lost b{color:var(--ink);min-width:78px;text-align:right}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--soft);border-radius:12px;padding:12px}.stat b{display:block;font-size:24px}.stat span{font-size:12px;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.what{margin-top:14px;font-size:14px}.what p{margin:6px 0 0;color:var(--mut);font-size:13px}
+.btn{width:100%;margin-top:6px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer}
+.foot{font-size:11px;color:var(--mut);text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>📦 Packing Rate Calculator</h1>
+<p class="sub">Tap + / − (or type a number) and watch your hourly rate move. Example numbers are placeholders – enter your own.</p>
+
+<section class="card hero" id="hero">
+ <div class="big" id="rate">0</div><div class="unit">packets per hour</div>
+ <div class="pill" id="status"></div>
+ <div class="track"><div class="fill" id="fill"></div><div class="tgt" id="tgt"></div></div>
+ <div class="tl"><span>0</span><span id="maxl"></span></div>
+ <div class="diff" id="diff"></div>
+</section>
+
+<section class="card"><h2>Your settings</h2><div id="settings"></div></section>
+<section class="card"><h2>What slows you down (per shift)</h2><p class="sub" style="margin:-4px 0 8px;font-size:12px">Idle time only counts against you if you stay logged in. Time scanned out (roll, label or packing slip changes, bathroom) stops the clock, so leave it out.</p><div id="events"></div></section>
+
+<section class="card"><h2>Where the lost rate goes</h2>
+ <div class="grid">
+  <div class="stat"><b id="lc">0</b><span>packets/hr lost to things <u>you</u> can control</span></div>
+  <div class="stat"><b id="lo">0</b><span>packets/hr lost to things outside your control</span></div>
+ </div>
+ <div class="what"><b>What if I cut my controllable events by <span id="cutv">0</span>%?</b>
+  <input type="range" id="cut" min="0" max="100" step="5" value="0">
+  <p id="whatp"></p></div>
+</section>
+<button class="btn" id="reset">Reset to example numbers</button>
+<div class="foot">Rate = (shift time − time lost to events) ÷ seconds per packet ÷ hours.</div>
+</div>
+
+<script>
+const DEF=()=>({hours:8,base:5,target:600,cut:0,ev:[
+{n:"Oversized packet clear",t:"Operator-caused error",c:15,s:45,ctl:true},
+{n:"Other known operator error",t:"Operator-caused error",c:10,s:30,ctl:true},
+{n:"Unknown machine error",t:"Unknown error",c:12,s:40,ctl:false},
+{n:"Kick-out conveyor jam",t:"Jam",c:5,s:60,ctl:true},
+{n:"Main conveyor jam",t:"Jam",c:4,s:90,ctl:false},
+{n:"Feed-out conveyor jam",t:"Jam",c:3,s:90,ctl:false},
+{n:"Tote changeover",t:"Changeover",c:20,s:25,ctl:true},
+{n:"Idle minutes (clocked in, not packing)",t:"Idle – your rate is still being tracked",c:10,s:60,ctl:true,idle:true}]});
+let S=DEF();
+const $=id=>document.getElementById(id);
+const get=(i,f)=>i<0?S[f]:S.ev[i][f];
+const stp=(i,f,step)=>`<div class="stp"><button data-i="${i}" data-f="${f}" data-d="${-step}" aria-label="minus">−</button><input type="number" inputmode="decimal" min="0" id="i_${i}_${f}" data-i="${i}" data-f="${f}"><button data-i="${i}" data-f="${f}" data-d="${step}" aria-label="plus">+</button></div>`;
+$("settings").innerHTML=
+ [["Working hours per shift","hours",0.5],["Seconds to pack one packet (no errors)","base",0.5],["Target packets per hour","target",10]]
+ .map(([l,f,s])=>`<div class="row"><label>${l}</label>${stp(-1,f,s)}</div>`).join("");
+$("events").innerHTML=S.ev.map((e,i)=>`<div class="ev"><div class="evh"><div><div class="evn">${e.n}</div><div class="typ">${e.t}</div></div><button class="chip" id="chip${i}" data-t="${i}"></button></div>
+<div class="ctrls">${e.idle?`<div><span>Idle minutes per shift</span>${stp(i,"c",1)}</div>`:`<div><span>Times per shift</span>${stp(i,"c",1)}</div><div><span>Seconds to clear each</span>${stp(i,"s",5)}</div>`}</div>
+<div class="lost"><span>Costs you</span><div class="lb"><i id="lb${i}"></i></div><b id="lv${i}"></b></div></div>`).join("");
+
+function sync(){
+ const f1=n=>n.toLocaleString("en",{maximumFractionDigits:1,minimumFractionDigits:1});
+ document.querySelectorAll("input[type=number]").forEach(el=>{if(document.activeElement!==el)el.value=get(+el.dataset.i,el.dataset.f)});
+ const ok=S.hours>0&&S.base>0, ideal=ok?3600/S.base:0;
+ const lost=S.ev.map(e=>ok?e.c*e.s/S.base/S.hours:0);
+ const tot=lost.reduce((a,b)=>a+b,0), rate=Math.max(0,ideal-tot);
+ const ctl=lost.reduce((a,l,i)=>a+(S.ev[i].ctl?l:0),0), out=tot-ctl;
+ const hit=rate>=S.target, near=rate>=S.target*0.9;
+ $("hero").style.setProperty("--c",hit?"var(--ok)":near?"var(--warn)":"var(--bad)");
+ $("rate").textContent=Math.round(rate);
+ $("status").textContent=hit?"On target":"Below target";
+ const mx=Math.max(ideal,S.target,1);
+ $("fill").style.width=(rate/mx*100)+"%";$("tgt").style.left=`calc(${S.target/mx*100}% - 1px)`;
+ $("maxl").textContent=Math.round(mx)+" (best case)";
+ const d=rate-S.target;
+ $("diff").textContent=`${d>=0?"+":""}${f1(d)} vs target of ${S.target} · best possible with zero events: ${Math.round(ideal)}`;
+ const mxl=Math.max(...lost,0.0001);
+ S.ev.forEach((e,i)=>{
+  $("lv"+i).textContent=f1(lost[i])+" /hr";$("lb"+i).style.width=(lost[i]/mxl*100)+"%";
+  const c=$("chip"+i);c.textContent=e.ctl?"You can control":"Outside your control";c.className="chip"+(e.ctl?"":" out");});
+ $("lc").textContent=f1(ctl);$("lo").textContent=f1(out);
+ const k=S.cut/100,gain=ctl*k;
+ $("cutv").textContent=S.cut;
+ $("whatp").textContent=S.cut? `That wins back about ${f1(gain)} packets/hr → ${Math.round(rate+gain)} packets/hr (${rate+gain>=S.target?"on":"below"} target).`:"Slide to see how much rate you could win back.";
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-f]");
+ if(b){const i=+b.dataset.i,f=b.dataset.f,v=Math.max(0,Math.round((get(i,f)+ +b.dataset.d)*10)/10);
+  if(i<0)S[f]=v;else S.ev[i][f]=v;sync();return}
+ const t=e.target.closest("button[data-t]");
+ if(t){S.ev[+t.dataset.t].ctl=!S.ev[+t.dataset.t].ctl;sync()}
+});
+document.addEventListener("input",e=>{
+ const el=e.target;
+ if(el.id==="cut"){S.cut=+el.value;sync();return}
+ if(el.dataset&&el.dataset.f){const i=+el.dataset.i,v=Math.max(0,+el.value||0);if(i<0)S[el.dataset.f]=v;else S.ev[i][el.dataset.f]=v;sync()}
+});
+$("reset").onclick=()=>{S=DEF();$("cut").value=0;sync()};
+sync();
+</script>
+</body>
+</html>
