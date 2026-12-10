@@ -61,7 +61,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <body>
 <div class="wrap">
 <div class="top"><div><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
-<div class="seg" id="lang"><button data-l="0">EN</button><button data-l="1">DE</button></div></div>
+<div class="seg" id="lang"><button data-l="0">EN</button><button data-l="1">DE</button><button data-l="2">KU</button></div></div>
 
 <section class="card hero" id="hero">
  <div class="big" id="rate">0</div><div class="unit" id="unit"></div>
@@ -103,7 +103,7 @@ whatq:["What if I cut my controllable events by","Was wäre, wenn ich meine beei
 slide:["Slide to see how much rate you could win back.","Schieb den Regler, um zu sehen, wie viel Rate du zurückgewinnen könntest."],
 reset:["Reset to example numbers","Auf Beispielwerte zurücksetzen"],
 foot:["Rate = (shift time − time lost to events) ÷ seconds per packet ÷ hours.","Rate = (Schichtzeit − Zeit für Ereignisse) ÷ Sekunden pro Paket ÷ Stunden."]};
-const DEF=()=>({lang:S&&S.lang!=null?S.lang:(navigator.language||"").toLowerCase().startsWith("de")?1:0,hours:8,base:5,target:600,cut:0,auto:false,ev:[
+const DEF=()=>({lang:S&&S.lang!=null?S.lang:(navigator.language||"").toLowerCase().startsWith("de")?1:(navigator.language||"").toLowerCase().startsWith("ku")?2:0,hours:8,base:5,target:600,cut:0,auto:false,ev:[
 {n:["Oversized packet clear","Übergroßes Paket entfernen"],t:["Operator-caused error","Fehler durch Bediener"],c:15,s:45,ctl:true},
 {n:["Other known operator error","Sonstiger bekannter Bedienfehler"],t:["Operator-caused error","Fehler durch Bediener"],c:10,s:30,ctl:true},
 {n:["Unknown machine error","Unbekannter Maschinenfehler"],t:["Unknown error","Unbekannter Fehler"],c:12,s:40,ctl:false},
@@ -114,19 +114,22 @@ const DEF=()=>({lang:S&&S.lang!=null?S.lang:(navigator.language||"").toLowerCase
 {n:["Idle minutes (clocked in, not packing)","Leerlauf (eingeloggt, nicht am Packen)"],t:["Idle – your rate is still being tracked","Leerlauf – deine Rate läuft weiter"],c:10,s:60,ctl:true,idle:true}]});
 // Optional one-line tips: add {en,de} as e.tip on any event, e.g. S.ev[0].tip=["text","Text"]
 let S=null;S=DEF();
+const K={title:"Achim SPP – Hesabkera Rêjeya Paketkirinê",sub:"Li + / − bitikîne (an jî hejmarekê bibivîse) û bibîne ka rêjeya te ya saetê çawa diguhere. Hejmarên mînakê tenê wekî nimûne ne – yên xwe binivîse.",unit:"pakêt di saetekê de",on:"Di armancê de",below:"Di bin armancê de",vs:"li hemberî armanca",best:"herî zêde bê pirsgirêk",bestc:"(rewşa herî baş)",h2a:"Mîhengên te",full:"Vardiya ya tam (8 saet)",half:"Nîv vardiya (4 saet)",hours:"Saetên xebatê di vardiyayê de",base:"Çirke ji bo yek pakêtê (bê xeletî)",target:"Armanca pakêt di saetekê de",h2b:"Çi te hêdî dike (di her vardiyayê de)",idlenote:"Dema bêkarî tenê heke têketî bimînî li dijî te tê hesibandin. Dema ku te derketin kiriye (guhertina rola, etîkêt an belgeya pakêtê, tuwalet) saetê radiweste, ji ber vê yekê wê li vir nenivîse.",times:"Çend caran di vardiyayê de",secs:"Çirke ji bo çareserkirina her yekê",mins:"Deqeyên bêkariyê di vardiyayê de",costs:"Ji te dibire",hr:"/saet",ctl:"Di destê te de",outc:"Ne di destê te de",auto:"Tote bi rêjeya min texînîkê bike",toteHint:"Hejmara tote di vardiyayeke tam de bi qasî nêvê rêjeya te ya saetê ye, di nêv vardiyayê de jî bi qasî çaryekê.",h2c:"Tu dikarî çiqas paşve bistîne?",whatq:"Heke ez bûyerên di destê xwe de kêm bikim bi",slide:"Guhezkerê bilîvîne da ku bibîne ka tu dikarî çiqas rêje paşve bistîne.",reset:"Vegere ser hejmarên mînakê",foot:"Rêje = (dema vardiyayê − dema ji bo bûyeran çûyî) ÷ çirke ji bo pakêtekê ÷ saet.",gctl:"Di destê te de",gout:"Ne di destê te de",empty:"Li vir tiştek tune ye – li ser nîşana bûyerekê bitikîne da ku wê veguhezîne vir."};
+const KN=["Rakirina pakêta pir mezin","Xeletiyeke din a xebatkar a naskirî","Xeletiya makîneyê ya nenas","Asê bûna bandê ya derxistinê (kick-out)","Asê bûna bandê ya sereke","Asê bûna bandê ya derketinê","Guhertina tote","Bêkarî (têketî, lê pakêt nakî)"];
+const KT=["Xeletiya xebatkar","Xeletiya xebatkar","Xeletiya nenas","Asê bûn","Asê bûn","Asê bûn","Guhertin","Bêkarî – rêjeya te hê tê şopandin"];
 const KEY="achimspp.v1",TOTE=6;
 try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r){
  ["lang","hours","base","target","cut"].forEach(k=>{if(typeof r[k]==="number")S[k]=r[k]});
  if(typeof r.auto==="boolean")S.auto=r.auto;
  if(Array.isArray(r.ev))r.ev.forEach((x,i)=>{if(S.ev[i]&&Array.isArray(x)){S.ev[i].c=+x[0]||0;S.ev[i].s=+x[1]||0;S.ev[i].ctl=!!x[2]}})}}catch(e){}
 const $=id=>document.getElementById(id);
-const u=k=>U[k][S.lang];
+const u=k=>S.lang===2?K[k]:U[k][S.lang];
 const get=(i,f)=>i<0?S[f]:S.ev[i][f];
 const stp=(i,f,step)=>`<div class="stp"><button data-i="${i}" data-f="${f}" data-d="${-step}" aria-label="−">−</button><input type="number" inputmode="decimal" min="0" id="i_${i}_${f}" data-i="${i}" data-f="${f}"><button data-i="${i}" data-f="${f}" data-d="${step}" aria-label="+">+</button></div>`;
-const nf=(n,d=1)=>n.toLocaleString(S.lang?"de-DE":"en",{maximumFractionDigits:d,minimumFractionDigits:d});
+const nf=(n,d=1)=>n.toLocaleString(S.lang===2?"tr-TR":S.lang?"de-DE":"en",{maximumFractionDigits:d,minimumFractionDigits:d});
 
 function build(){
- document.documentElement.lang=S.lang?"de":"en";document.title=u("title");
+ document.documentElement.lang=["en","de","ku"][S.lang];document.title=u("title");
  $("h1").textContent=u("title");$("sub").textContent=u("sub");$("unit").textContent=u("unit");
  $("h2a").textContent=u("h2a");$("h2b").textContent=u("h2b");$("h2c").textContent=u("h2c");$("idlenote").textContent=u("idlenote");
  $("whatq").innerHTML=u("whatq")+' <span id="cutv"></span> %?';
@@ -134,7 +137,7 @@ function build(){
  $("shift").children[0].textContent=u("full");$("shift").children[1].textContent=u("half");
  [...$("lang").children].forEach(b=>b.classList.toggle("on",+b.dataset.l===S.lang));
  $("settings").innerHTML=[["hours",0.5],["base",0.5],["target",10]].map(([f,s],k)=>`<div class="row${k?"":" f"}"><label>${u(f)}</label>${stp(-1,f,s)}</div>`).join("");
- window.rowHtml=(e,i)=>`<div class="ev"><div class="evh"><div><div class="evn">${e.n[S.lang]}${e.tip?`<button class="ti" data-tip="${i}">i</button>`:""}</div><div class="typ">${e.t[S.lang]}</div></div><button class="chip" id="chip${i}" data-t="${i}"></button></div>
+ window.rowHtml=(e,i)=>`<div class="ev"><div class="evh"><div><div class="evn">${S.lang===2?KN[i]:e.n[S.lang]}${e.tip?`<button class="ti" data-tip="${i}">i</button>`:""}</div><div class="typ">${S.lang===2?KT[i]:e.t[S.lang]}</div></div><button class="chip" id="chip${i}" data-t="${i}"></button></div>
 ${e.tip?`<div class="hint" id="tip${i}" hidden>${e.tip[S.lang]}</div>`:""}
 <div class="ctrls">${e.idle?`<div><span>${u("mins")}</span>${stp(i,"c",1)}</div>`:`<div><span>${u("times")}</span>${stp(i,"c",e.tote?10:1)}</div><div><span>${u("secs")}</span>${stp(i,"s",e.tote?1:5)}</div>`}</div>
 ${e.tote?`<label class="auto"><input type="checkbox" id="auto"> ${u("auto")}</label><div class="hint">${u("toteHint")}</div>`:""}
@@ -177,7 +180,7 @@ function sync(){
  $("subc").textContent=nf(ctl)+" "+u("hr");$("subo").textContent=nf(out)+" "+u("hr");
  const gain=ctl*S.cut/100;
  $("cutv").textContent=S.cut;
- $("whatp").textContent=S.cut?(S.lang?`Damit gewinnst du etwa ${nf(gain)} Pakete/Std. zurück → ${Math.round(rate+gain)} Pakete/Std. (${rate+gain>=S.target?"im Ziel":"unter dem Ziel"}).`:`That wins back about ${nf(gain)} packets/hr → ${Math.round(rate+gain)} packets/hr (${rate+gain>=S.target?"on":"below"} target).`):u("slide");
+ $("whatp").textContent=S.cut?(S.lang===2?`Bi vê yekê tu bi qasî ${nf(gain)} pakêt/saet paşve distînî → ${Math.round(rate+gain)} pakêt/saet (${rate+gain>=S.target?"di armancê de":"di bin armancê de"}).`:S.lang?`Damit gewinnst du etwa ${nf(gain)} Pakete/Std. zurück → ${Math.round(rate+gain)} Pakete/Std. (${rate+gain>=S.target?"im Ziel":"unter dem Ziel"}).`:`That wins back about ${nf(gain)} packets/hr → ${Math.round(rate+gain)} packets/hr (${rate+gain>=S.target?"on":"below"} target).`):u("slide");
  try{localStorage.setItem(KEY,JSON.stringify({lang:S.lang,hours:S.hours,base:S.base,target:S.target,cut:S.cut,auto:S.auto,ev:S.ev.map(e=>[e.c,e.s,e.ctl])}))}catch(e){}
 }
 function setv(i,f,v){
